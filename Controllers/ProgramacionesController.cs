@@ -9,7 +9,7 @@ namespace GestionCitasAPI.Controllers;
 [ApiController]
 
 // Dirección base para acceder a las programaciones.
-[Route("api/programaciones")]
+[Route("api/[controller]")]
 
 // Documenta los posibles errores; no los genera ni los captura.
 [ProducesResponseType(typeof(ProblemDetails), 400)]

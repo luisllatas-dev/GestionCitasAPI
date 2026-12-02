@@ -9,7 +9,7 @@ namespace GestionCitasAPI.Controllers;
 [ApiController]
 
 // Dirección base para acceder a las citas.
-[Route("api/citas")]
+[Route("api/[controller]")]
 
 // Documenta los posibles errores; no los genera ni los captura.
 [ProducesResponseType(typeof(ProblemDetails), 400)]
