@@ -5,6 +5,7 @@
 > **Docente:** Contreras Martinez Felix Rafael  
 >
 > **Integrantes:**
+>
 > - Luis Llatas Mundaca
 > - Erick Cardenas Moscoso
 > - Carlos Ocampo Zapata
@@ -80,6 +81,7 @@ dotnet run --project .\GestionCitasAPI.csproj --launch-profile http
 ### Acceso a la Documentación Interactiva
 
 Una vez iniciado el servidor en el puerto **5026**:
+
 - **Portal Interactivo Scalar**: [http://localhost:5026/scalar/v1](http://localhost:5026/scalar/v1) *(la ruta raíz `/` redirige automáticamente a Scalar)*.
 - **Especificación OpenAPI (JSON)**: [http://localhost:5026/openapi/v1.json](http://localhost:5026/openapi/v1.json)
 
@@ -90,7 +92,7 @@ Una vez iniciado el servidor en el puerto **5026**:
 Todos los módulos (`especialidades`, `pacientes`, `medicos`, `programaciones`, `citas`) implementan las operaciones estándar REST:
 
 | Método | Ruta | Descripción | Códigos de Respuesta |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `GET` | `/api/{recurso}` | Lista todos los registros del módulo | `200 OK` |
 | `GET` | `/api/{recurso}/{id}` | Obtiene un registro por su ID | `200 OK`, `404 Not Found` |
 | `POST` | `/api/{recurso}` | Registra una nueva entidad | `201 Created`, `400 Bad Request`, `409 Conflict` |
@@ -99,7 +101,7 @@ Todos los módulos (`especialidades`, `pacientes`, `medicos`, `programaciones`, 
 
 ### Endpoints Especializados del Dominio
 
-- `GET /api/medicos/por-especialidad/{especialidadId}`: Filtra médicos habilitados en una especialidad específica.
+- `GET /api/medicos/especialidad/{especialidadId}`: Filtra médicos habilitados en una especialidad específica.
 - `GET /api/programaciones?medicoId={id}&especialidadId={id}`: Filtra turnos médicos por profesional y/o especialidad.
 - `GET /api/programaciones/{id}/disponibilidad`: Calcula dinámicamente los **bloques de 20 minutos** del turno e indica si cada bloque está libre (`disponible: true/false`).
 - `PATCH /api/citas/{id}/cancelacion`: Cancela lógicamente una cita programada registrando el motivo de cancelación y liberando el bloque horario.
@@ -121,6 +123,7 @@ El sistema implementa **8 reglas de negocio esenciales** detalladas en [`REGLAS_
 8. **RN08 — Integridad Referencial**: Impide eliminar o desasociar registros que posean turnos o citas vinculadas → `409 Conflict`.
 
 ### Middleware Global (`ManejadorExcepcionesMiddleware`)
+
 Todas las respuestas de error (incluyendo validaciones de `DataAnnotations`, `ExcepcionNegocio`, rutas inexistentes y errores no controlados `500`) retornan bajo el estándar **`application/problem+json` (RFC 7807)** incluyendo `type`, `title`, `status`, `detail`, `instance` y `traceId`, ocultando cualquier *Stack Trace* en fallos internos.
 
 ---
@@ -130,7 +133,7 @@ Todas las respuestas de error (incluyendo validaciones de `DataAnnotations`, `Ex
 Al iniciar la aplicación, `DatosPrueba.Cargar(app.Services)` inicializa el entorno en memoria utilizando los propios servicios del dominio (con fechas dinámicas calculadas a partir del día siguiente en hora de Lima `UTC-5`):
 
 | Entidad | Cantidad | Rango de IDs | Observaciones |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Especialidades** | 4 | `1` al `4` | `1`: Medicina General, `2`: Pediatría, `3`: Cardiología, `4`: Dermatología |
 | **Pacientes** | 12 | `1` al `12` | Paciente `12` precargado como inactivo (`Activo = false`) para pruebas de `RN04` |
 | **Médicos** | 6 | `101` al `106` | Médico `101` asociado a múltiples especialidades (`[3, 1]`) |
