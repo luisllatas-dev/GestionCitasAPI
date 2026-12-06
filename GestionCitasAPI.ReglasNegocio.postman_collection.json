@@ -1,0 +1,366 @@
+{
+  "info": {
+    "name": "GestionCitasAPI - 8 Reglas de Negocio (Top 10)",
+    "description": "Colección Postman con las 10 consultas más complejas que validan las 8 reglas de negocio (RN01 a RN08) de GestionCitasAPI usando los datos precargados de DatosPrueba.cs.\n\nTodas las consultas están diseñadas para ejecutarse directamente tras iniciar la API en http://localhost:5026 sin alterar el estado de los datos en memoria.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5026",
+      "type": "string"
+    },
+    {
+      "key": "fechaManana",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fechaFutura",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const limaManana = new Date(Date.now() - 5 * 60 * 60 * 1000);",
+          "limaManana.setUTCDate(limaManana.getUTCDate() + 1);",
+          "pm.collectionVariables.set(\"fechaManana\", limaManana.toISOString().slice(0, 10));",
+          "",
+          "const limaFutura = new Date(Date.now() - 5 * 60 * 60 * 1000);",
+          "limaFutura.setUTCDate(limaFutura.getUTCDate() + 7);",
+          "pm.collectionVariables.set(\"fechaFutura\", limaFutura.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "RN01 - Unicidad",
+      "item": [
+        {
+          "name": "01. [RN01] Rechazar paciente con DNI duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/pacientes",
+            "description": "RN01: El DNI 90000001 ya pertenece al Paciente 1 precargado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Lucía\",\n  \"apellidos\": \"Mendoza Prueba\",\n  \"dni\": \"90000001\",\n  \"telefono\": \"987654321\",\n  \"correo\": \"lucia@example.com\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN02 - Coherencia Médico-Especialidad",
+      "item": [
+        {
+          "name": "02. [RN02] Rechazar turno con especialidad no asignada al médico (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/programaciones",
+            "description": "RN02: El Médico 101 solo tiene asignadas las especialidades [3, 1]. Intentar crear un turno con especialidad 2 (Pediatría) debe fallar con 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicoId\": 101,\n  \"especialidadId\": 2,\n  \"fecha\": \"{{fechaFutura}}\",\n  \"horaInicio\": \"09:00:00\",\n  \"horaFin\": \"11:00:00\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN03 - Validez de Programación",
+      "item": [
+        {
+          "name": "03. [RN03] Rechazar turno solapado del mismo médico (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/programaciones",
+            "description": "RN03: El Médico 101 ya tiene el Turno 1 mañana de 09:00 a 11:00. Un turno de 10:00 a 12:00 se cruza en el intervalo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicoId\": 101,\n  \"especialidadId\": 3,\n  \"fecha\": \"{{fechaManana}}\",\n  \"horaInicio\": \"10:00:00\",\n  \"horaFin\": \"12:00:00\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN04 - Estado Activo",
+      "item": [
+        {
+          "name": "04. [RN04] Rechazar reserva con paciente inactivo (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "description": "RN04: El Paciente 12 está precargado como inactivo (Activo = false), por lo que no puede reservar citas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": 12,\n  \"programacionId\": 1,\n  \"horaInicio\": \"09:00:00\",\n  \"motivo\": \"Prueba paciente inactivo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN05 - Bloques de 20 Minutos",
+      "item": [
+        {
+          "name": "05. [RN05] Consultar disponibilidad del turno 9 (70 min = 3 bloques exactos) (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/programaciones/9/disponibilidad",
+            "description": "RN05: El Turno 9 dura 70 minutos (09:00 a 10:10), por lo que calcula exactamente 3 bloques completos de 20 minutos (09:00, 09:20, 09:40) descartando el residuo de 10 minutos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Turno 9 tiene exactamente 3 bloques\", function () { pm.expect(pm.response.json().bloques.length).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06. [RN05] Rechazar cita en residuo menor a 20 min del turno 9 (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "description": "RN05: El Turno 9 termina a las 10:10; intentar reservar a las 10:00 dejaría solo 10 minutos, no un bloque completo de 20 minutos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": 2,\n  \"programacionId\": 9,\n  \"horaInicio\": \"10:00:00\",\n  \"motivo\": \"Prueba residuo menor a 20 min\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"ProblemDetails status 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN06 - Prevención de Cruces de Citas",
+      "item": [
+        {
+          "name": "07. [RN06] Rechazar cita simultánea del mismo paciente en otro turno (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "description": "RN06: El Paciente 1 ya tiene la Cita 1001 mañana a las 09:20 en el Turno 1 (Médico 101). No puede reservar al mismo tiempo en el Turno 2 (Médico 102).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": 1,\n  \"programacionId\": 2,\n  \"horaInicio\": \"09:20:00\",\n  \"motivo\": \"Prueba cruce de paciente entre turnos\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN07 - Reprogramación y Cancelación Controlada",
+      "item": [
+        {
+          "name": "08. [RN07] Rechazar reprogramación hacia horario ocupado conservando original (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/citas/1002",
+            "description": "RN07: Intenta mover la Cita 1002 al bloque 09:20 del Turno 1 (ocupado por Cita 1001). Debe validar destino antes de sustituir y devolver 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"programacionId\": 1,\n  \"horaInicio\": \"09:20:00\",\n  \"motivo\": \"Intento de reprogramación con cruce\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09. [RN07] Verificar bloque 10:40 liberado por cita 1008 cancelada (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/programaciones/1/disponibilidad",
+            "description": "RN07: La Cita 1008 (Turno 1 a las 10:40) viene cancelada, lo que libera el bloque 10:40 (disponible: true)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Bloque 10:40 disponible\", function () {",
+                  "  const bloques = pm.response.json().bloques;",
+                  "  const b = bloques.find(x => x.horaInicio.startsWith(\"10:40\"));",
+                  "  pm.expect(b).to.not.be.undefined;",
+                  "  pm.expect(b.disponible).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RN08 - Integridad Referencial",
+      "item": [
+        {
+          "name": "10. [RN08] Rechazar modificar programación que tiene citas vinculadas (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/programaciones/1",
+            "description": "RN08: No se permite modificar ni eliminar una programación que ya tiene citas registradas (incluso si alguna está cancelada como la 1008).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicoId\": 101,\n  \"especialidadId\": 3,\n  \"fecha\": \"{{fechaManana}}\",\n  \"horaInicio\": \"09:00:00\",\n  \"horaFin\": \"12:00:00\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetails status 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ public static class ReglasComunes
     public const int MinutosCita = 20;
     // Misma zona horaria aunque el servidor se ejecute en otro país. Auditoría y agenda usan Lima.
     public static DateTime Ahora => DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(-5)).DateTime;
+    // Normaliza el texto quitando espacios al inicio/final y colapsando espacios múltiples en uno solo.
     public static string Texto(string texto) => Regex.Replace(texto.Trim(), @"\s+", " ");
     // Permite citas consecutivas: terminar a las 10:00 y comenzar a las 10:00 no es cruce.
     public static bool Cruza(DateTime a, DateTime b, DateTime c, DateTime d) => a < d && c < b;
