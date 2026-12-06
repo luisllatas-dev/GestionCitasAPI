@@ -1,5 +1,16 @@
 # 🏥 Gestión de Citas Médicas API
 
+> **Curso:** Desarrollo de Servicios Web  
+> **Grupo:** Grupo 02  
+> **Docente:** Contreras Martinez Felix Rafael  
+>
+> **Integrantes:**
+> - Luis Llatas Mundaca
+> - Erick Cardenas Moscoso
+> - Carlos Ocampo Zapata
+
+---
+
 Web API REST desarrollada en **C# / .NET 10** bajo una arquitectura por capas desacopladas (`Controllers`, `Services`, `Models`, `Middlewares`), persistencia en memoria sincronizada (`Singleton`), manejo global de errores bajo el estándar **RFC 7807 (`ProblemDetails`)** y documentación interactiva con **OpenAPI + Scalar**.
 
 ---
