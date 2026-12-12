@@ -1,7 +1,7 @@
 # 🏥 Gestión de Citas Médicas API
 
 > **Curso:** Desarrollo de Servicios Web  
-> **Grupo:** Grupo 02 
+> **Grupo:** Grupo 02  
 > **Docente:** Contreras Martinez Felix Rafael  
 >
 > **Integrantes:**
