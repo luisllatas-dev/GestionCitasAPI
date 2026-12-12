@@ -1,7 +1,7 @@
 # 🏥 Gestión de Citas Médicas API
 
 > **Curso:** Desarrollo de Servicios Web  
-> **Grupo:** Grupo 01  
+> **Grupo:** Grupo 02 
 > **Docente:** Contreras Martinez Felix Rafael  
 >
 > **Integrantes:**
@@ -9,6 +9,9 @@
 > - Luis Llatas Mundaca
 > - Erick Cardenas Moscoso
 > - Carlos Ocampo Zapata
+>
+> **Link Del Video:**
+> **[Abrir Video de Presentacion ↗](https://drive.google.com/file/d/13-fsqQSqAkmpWQL1DUAxsZyLBMrq_alx/view?usp=sharing)**
 
 ---
 
